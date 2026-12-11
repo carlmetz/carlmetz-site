@@ -120,32 +120,57 @@
       });
       var old = g.querySelector('.constel'); if (old) old.remove();
       if (pts.length < 2) return;
-      var d = 'M' + pts[0][0].toFixed(0) + ' ' + pts[0][1].toFixed(0), across = Math.abs(pts[1][0] - pts[0][0]) > Math.abs(pts[1][1] - pts[0][1]);
-      for (var i = 1; i < pts.length; i++) {
-        var a = pts[i - 1], b = pts[i];
-        if (g.hasAttribute('data-curve') && across) {        /* a gentle swell between waypoints set in a row */
-          var q = (b[0] - a[0]) / 4, lift = (i % 2 ? -1 : 1) * 16;
-          d += 'C' + (a[0] + q).toFixed(0) + ' ' + (a[1] + lift).toFixed(0) + ' ' + (b[0] - q).toFixed(0) + ' ' + (b[1] + lift).toFixed(0) + ' ' + b[0].toFixed(0) + ' ' + b[1].toFixed(0);
-        } else d += 'L' + b[0].toFixed(0) + ' ' + b[1].toFixed(0);
+      /* which points are joined: one after the other by default; data-links="1-3 1-2 3-5 ..." draws a real constellation,
+         each line leaving when the drawing reaches its first point (only when the group is laid across the page) */
+      var chain = pts.map(function (q, n) { return [n - 1, n]; }).slice(1), pairs = chain;
+      if (g.dataset.links && box.width > box.height) {
+        var want = g.dataset.links.trim().split(/\s+/).map(function (w) { var p2 = w.split('-'); return [p2[0] - 1, p2[1] - 1]; }).filter(function (p2) { return pts[p2[0]] && pts[p2[1]]; });
+        if (want.length) pairs = want;
       }
-      g.insertAdjacentHTML('afterbegin', '<svg class="constel" aria-hidden="true"><defs><mask id="jm' + gi + '" maskUnits="userSpaceOnUse" x="-50" y="-50" width="' + (box.width + 100).toFixed(0) + '" height="' + (box.height + 100).toFixed(0) + '"><path d="' + d + '" stroke="#fff" stroke-width="8"/></mask></defs><path class="shown" d="' + d + '" mask="url(#jm' + gi + ')"/></svg>');
-      var m = g.querySelector('mask path'), len = m.getTotalLength();
-      m.style.strokeDasharray = len;
-      var j = { m: m, len: len, top: box.top + sy, rider: g.querySelector('[data-rider]'), from: 0.6, den: Math.max(box.height, vh * +(g.dataset.span || 0.3)) };
+      function far(p2) { return Math.sqrt(Math.pow(pts[p2[1]][0] - pts[p2[0]][0], 2) + Math.pow(pts[p2[1]][1] - pts[p2[0]][1], 2)); }
+      var j = { top: box.top + sy, rider: g.querySelector('[data-rider]'), from: 0.6, den: Math.max(box.height, vh * +(g.dataset.span || 0.3)) };
+      var reach = [], total = 0;   /* reach[n]: how much line has been drawn when point n is reached */
+      if (pairs !== chain) {
+        var lines = '';
+        reach[pairs[0][0]] = 0;
+        j.edges = pairs.map(function (p2) {
+          var l = far(p2), t0 = reach[p2[0]] === undefined ? total : reach[p2[0]];
+          if (reach[p2[1]] === undefined || reach[p2[1]] > t0 + l) reach[p2[1]] = t0 + l;
+          total = Math.max(total, t0 + l);
+          lines += '<path class="shown" d="M' + pts[p2[0]][0].toFixed(0) + ' ' + pts[p2[0]][1].toFixed(0) + 'L' + pts[p2[1]][0].toFixed(0) + ' ' + pts[p2[1]][1].toFixed(0) + '" style="stroke-dasharray:' + l.toFixed(1) + ';stroke-dashoffset:' + l.toFixed(1) + '"/>';
+          return { len: l, t0: t0 };
+        });
+        g.insertAdjacentHTML('afterbegin', '<svg class="constel" aria-hidden="true">' + lines + '</svg>');
+        var drawn = g.querySelectorAll('.constel path');
+        j.edges.forEach(function (e2, n) { e2.el = drawn[n]; e2.t0 /= total; e2.dur = e2.len / total; });
+      } else {
+        var d = 'M' + pts[0][0].toFixed(0) + ' ' + pts[0][1].toFixed(0), across = Math.abs(pts[1][0] - pts[0][0]) > Math.abs(pts[1][1] - pts[0][1]);
+        reach[0] = 0;
+        for (var i = 1; i < pts.length; i++) {
+          var a = pts[i - 1], b = pts[i];
+          reach[i] = reach[i - 1] + far([i - 1, i]);
+          if (g.hasAttribute('data-curve') && across) {        /* a gentle swell between waypoints set in a row */
+            var q = (b[0] - a[0]) / 4, lift = (i % 2 ? -1 : 1) * 16;
+            d += 'C' + (a[0] + q).toFixed(0) + ' ' + (a[1] + lift).toFixed(0) + ' ' + (b[0] - q).toFixed(0) + ' ' + (b[1] + lift).toFixed(0) + ' ' + b[0].toFixed(0) + ' ' + b[1].toFixed(0);
+          } else d += 'L' + b[0].toFixed(0) + ' ' + b[1].toFixed(0);
+        }
+        total = reach[reach.length - 1];
+        g.insertAdjacentHTML('afterbegin', '<svg class="constel" aria-hidden="true"><defs><mask id="jm' + gi + '" maskUnits="userSpaceOnUse" x="-50" y="-50" width="' + (box.width + 100).toFixed(0) + '" height="' + (box.height + 100).toFixed(0) + '"><path d="' + d + '" stroke="#fff" stroke-width="8"/></mask></defs><path class="shown" d="' + d + '" mask="url(#jm' + gi + ')"/></svg>');
+        j.m = g.querySelector('mask path'); j.len = j.m.getTotalLength();
+        j.m.style.strokeDasharray = j.len;
+      }
       if (g.dataset.light) {
-        var run = [0], k2;
-        for (k2 = 1; k2 < pts.length; k2++) run[k2] = run[k2 - 1] + Math.sqrt(Math.pow(pts[k2][0] - pts[k2 - 1][0], 2) + Math.pow(pts[k2][1] - pts[k2 - 1][1], 2));
-        j.items = Array.prototype.map.call(dots, function (o, n) { var it = o.closest(g.dataset.light) || o; return { el: it, at: run[n] / run[run.length - 1], on: it.classList.contains('lit') }; });
+        j.items = Array.prototype.map.call(dots, function (o, n) { var it = o.closest(g.dataset.light) || o; return { el: it, at: reach[n] === undefined ? 1 : reach[n] / total, on: it.classList.contains('lit') }; });
         g.classList.add('lights');
-        var lo = Math.min.apply(null, pts.map(function (q) { return q[1]; })), hi = Math.max.apply(null, pts.map(function (q) { return q[1]; }));
+        var lo = Math.min.apply(null, pts.map(function (q2) { return q2[1]; })), hi = Math.max.apply(null, pts.map(function (q2) { return q2[1]; }));
         j.from = +(g.dataset.from || 0.66); j.top += lo; j.den = Math.max(vh * 0.28, hi - lo + (j.from - +(g.dataset.to || 0.78)) * vh);
       }
       var dust = g.querySelector('.dust'); if (dust) dust.remove();
       if (g.hasAttribute('data-dust')) {
-        var r = rng(911), ds = '', reach = Math.min(170, box.width * 0.2);
+        var r = rng(911), ds = '', spread = Math.min(170, box.width * 0.2);
         for (var n2 = 0; n2 < 120; n2++) {
-          var sg = 1 + Math.floor(r() * (pts.length - 1)), u2 = r(), z = 0.8 + r() * r() * 2.2;
-          var dx = num(pts[sg - 1][0], pts[sg][0], u2) + (r() + r() + r() - 1.5) * reach, dy = num(pts[sg - 1][1], pts[sg][1], u2) + (r() + r() + r() - 1.5) * reach;
+          var pr = pairs[Math.floor(r() * pairs.length)], u2 = r(), z = 0.8 + r() * r() * 2.2;
+          var dx = num(pts[pr[0]][0], pts[pr[1]][0], u2) + (r() + r() + r() - 1.5) * spread, dy = num(pts[pr[0]][1], pts[pr[1]][1], u2) + (r() + r() + r() - 1.5) * spread;
           ds += '<i style="left:' + dx.toFixed(0) + 'px;top:' + dy.toFixed(0) + 'px;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;opacity:' + (0.18 + r() * 0.6).toFixed(2) + '"></i>';
         }
         g.insertAdjacentHTML('afterbegin', '<div class="dust" aria-hidden="true">' + ds + '</div>');
@@ -216,6 +241,7 @@
     JOIN.forEach(function (j) {
       var t = clamp((y + vh * j.from - j.top) / j.den);
       if (j.items) j.items.forEach(function (it) { if (!it.on && t > 0.03 + it.at * 0.92) { it.on = 1; it.el.classList.add('lit'); } });
+      if (j.edges) { j.edges.forEach(function (e2) { e2.el.style.strokeDashoffset = (e2.len * (1 - clamp((t - e2.t0) / e2.dur))).toFixed(1); }); return; }
       j.m.style.strokeDashoffset = (j.len * (1 - t)).toFixed(1);
       if (j.rider) { var pt = j.m.getPointAtLength(j.len * t); j.rider.style.transform = 'translate3d(' + pt.x.toFixed(1) + 'px,' + pt.y.toFixed(1) + 'px,0)'; }
     });

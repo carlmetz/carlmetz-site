@@ -135,7 +135,7 @@ h2+.body{margin-top:clamp(20px,2.2vw,30px)}
 .blocks p{color:var(--soft);font-size:15.5px;line-height:1.55;margin-top:12px}
 
 /* agents: a constellation scattered across the whole page like a corner of galaxy, traced with the scroll (each one lights up when the line reaches it) */
-.agents{--w:min(1640px,100vw - 2 * var(--pad));--u:clamp(150px,27vh,250px);position:relative;display:grid;grid-template-columns:repeat(8,1fr);align-items:start;width:var(--w);margin-left:calc((100% - var(--w)) / 2);padding-top:74px}
+.agents{--w:min(1640px,100vw - 2 * var(--pad));--u:clamp(150px,27vh,250px);position:relative;display:grid;grid-template-columns:repeat(8,1fr);align-items:start;width:var(--w);margin-left:calc((100% - var(--w)) / 2);padding-top:124px}
 .agents::before{content:"";position:absolute;inset:-14% -4%;z-index:-2;pointer-events:none;transform:rotate(-7deg);background:radial-gradient(58% 40% at 30% 42%,rgb(92 108 232 / .2),rgb(92 108 232 / 0) 72%),radial-gradient(48% 36% at 72% 60%,rgb(152 96 204 / .16),rgb(152 96 204 / 0) 72%)}   /* the milky haze behind */
 .dust{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .dust i{position:absolute;border-radius:50%;background:rgb(247 233 206)}
@@ -152,15 +152,8 @@ h2+.body{margin-top:clamp(20px,2.2vw,30px)}
 .orb{width:clamp(110px,12vw,160px);aspect-ratio:1;margin-inline:auto;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--hot);overflow:hidden}
 .orb svg{width:46%;height:46%}
 .orb.has-img{border:0;border-radius:0;overflow:visible;width:clamp(150px,17vw,240px);position:relative;min-height:0}
-.orb.has-img img{position:absolute;inset:0;animation:bob 7s ease-in-out infinite}
+.orb.has-img img{position:absolute;inset:0}
 .agents .orb,.agents .orb.has-img{width:clamp(76px,8.4vw,128px);border:0;border-radius:0;overflow:visible;position:relative}
-.agents article:nth-of-type(2) .orb img{animation-duration:8.5s;animation-delay:-2s}
-.agents article:nth-of-type(3) .orb img{animation-duration:6.2s;animation-delay:-4s}
-.agents article:nth-of-type(4) .orb img{animation-duration:9s;animation-delay:-1s}
-.agents article:nth-of-type(5) .orb img{animation-duration:7.6s;animation-delay:-3s}
-.agents article:nth-of-type(6) .orb img{animation-duration:8.2s;animation-delay:-5s}
-.agents article:nth-of-type(7) .orb img{animation-duration:6.8s;animation-delay:-2.5s}
-@keyframes bob{50%{transform:translateY(-6px) rotate(1.2deg)}}
 /* an agent whose object is not drawn yet is a plain star of the constellation */
 .agents .orb.no-img::before{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;background:rgb(247 233 206);clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);animation:twinkle 5.2s ease-in-out infinite}
 .agents .orb.no-img::after{content:"";position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:50%;background:radial-gradient(closest-side,rgb(244 200 146 / .42),rgb(244 200 146 / 0))}
@@ -171,6 +164,7 @@ h2+.body{margin-top:clamp(20px,2.2vw,30px)}
 
 .agents .txt{padding-inline:8px}
 .agents h3{font-size:clamp(18px,1.5vw,23px);line-height:1.15;margin-top:14px}
+.agents p{color:var(--soft);font-size:14px;line-height:1.45;margin-top:6px;max-width:25ch;margin-inline:auto}
 .agents article:nth-of-type(odd) .txt{position:absolute;left:0;right:0;bottom:calc(100% + 12px)}   /* the upper stars carry their name above, the lower ones below */
 .agents article:nth-of-type(odd) h3{margin-top:0}
 
@@ -263,7 +257,7 @@ footer{position:relative;z-index:6;background:var(--sea);color:rgb(247 233 206);
   .agents .orb,.agents .orb.has-img{width:clamp(84px,24vw,116px)}
 }
 @media (max-width:520px){.blocks{grid-template-columns:1fr}.about{grid-template-columns:1fr;justify-items:center;text-align:center}}
-@media (prefers-reduced-motion:reduce){.dispo i,.orb.has-img img,.agents .orb.no-img::before{animation:none}.agents.lights article{transition:none}:root{transition:none}}
+@media (prefers-reduced-motion:reduce){.dispo i,.agents .orb.no-img::before{animation:none}.agents.lights article{transition:none}:root{transition:none}}
 
 /* the picture settles into place when the page opens */
 @keyframes enterUp{from{transform:translateY(18%)}}
@@ -306,7 +300,6 @@ footer{position:relative;z-index:6;background:var(--sea);color:rgb(247 233 206);
 .nightcard h2,.nightcard .body{margin-inline:auto}
 .objs{display:flex;justify-content:center;align-items:center;gap:clamp(12px,3vw,46px);margin-bottom:clamp(22px,3vw,36px)}
 .objs .orb.has-img{width:clamp(64px,9vw,124px)}
-.objs .orb.has-img img{animation:none}
 
 /* a course in four legs, with the boat sailing along it */
 .course{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(18px,3vw,50px)}
