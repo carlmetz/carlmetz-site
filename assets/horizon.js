@@ -107,9 +107,10 @@
     });
     SC.forEach(function (s) { s.w = s.el.offsetWidth; s.on = null; });
     /* groups joined by a line traced with the scroll (data-join="selector of the points", data-curve for a soft course).
-       data-light="selector": each point's item lights up when the line reaches it.
-       A group laid across the page (wider than tall) can set its own pace: data-from (where its top is on screen when
-       the line starts, in screens) and data-len (how much scroll the whole line takes, in screens). */
+       data-light="selector": each point's item lights up when the line reaches it. Such a group is paced on its points:
+       the line starts when the highest one is at data-from of the screen height (0.66) and is complete when the lowest
+       one is at data-to (0.78), so it is never drawn out of sight.
+       data-dust: a scatter of small stars along the line, denser near it. */
     JOIN = []; FOLLOW = [];
     each('[data-join]', function (g, gi) {
       var dots = g.querySelectorAll(g.dataset.join), box = g.getBoundingClientRect(), pts = Array.prototype.map.call(dots, function (o) {
@@ -130,15 +131,24 @@
       g.insertAdjacentHTML('afterbegin', '<svg class="constel" aria-hidden="true"><defs><mask id="jm' + gi + '" maskUnits="userSpaceOnUse" x="-50" y="-50" width="' + (box.width + 100).toFixed(0) + '" height="' + (box.height + 100).toFixed(0) + '"><path d="' + d + '" stroke="#fff" stroke-width="8"/></mask></defs><path class="shown" d="' + d + '" mask="url(#jm' + gi + ')"/></svg>');
       var m = g.querySelector('mask path'), len = m.getTotalLength();
       m.style.strokeDasharray = len;
-      var wide = g.dataset.len && box.width > box.height * 1.2;
-      var j = { m: m, len: len, top: box.top + sy, rider: g.querySelector('[data-rider]'),
-        from: wide ? +(g.dataset.from || 0.6) : g.dataset.light ? 0.72 : 0.6,
-        den: wide ? vh * +g.dataset.len : Math.max(box.height, vh * +(g.dataset.span || 0.3)) };
+      var j = { m: m, len: len, top: box.top + sy, rider: g.querySelector('[data-rider]'), from: 0.6, den: Math.max(box.height, vh * +(g.dataset.span || 0.3)) };
       if (g.dataset.light) {
         var run = [0], k2;
         for (k2 = 1; k2 < pts.length; k2++) run[k2] = run[k2 - 1] + Math.sqrt(Math.pow(pts[k2][0] - pts[k2 - 1][0], 2) + Math.pow(pts[k2][1] - pts[k2 - 1][1], 2));
         j.items = Array.prototype.map.call(dots, function (o, n) { var it = o.closest(g.dataset.light) || o; return { el: it, at: run[n] / run[run.length - 1], on: it.classList.contains('lit') }; });
         g.classList.add('lights');
+        var lo = Math.min.apply(null, pts.map(function (q) { return q[1]; })), hi = Math.max.apply(null, pts.map(function (q) { return q[1]; }));
+        j.from = +(g.dataset.from || 0.66); j.top += lo; j.den = Math.max(vh * 0.28, hi - lo + (j.from - +(g.dataset.to || 0.78)) * vh);
+      }
+      var dust = g.querySelector('.dust'); if (dust) dust.remove();
+      if (g.hasAttribute('data-dust')) {
+        var r = rng(911), ds = '', reach = Math.min(170, box.width * 0.2);
+        for (var n2 = 0; n2 < 120; n2++) {
+          var sg = 1 + Math.floor(r() * (pts.length - 1)), u2 = r(), z = 0.8 + r() * r() * 2.2;
+          var dx = num(pts[sg - 1][0], pts[sg][0], u2) + (r() + r() + r() - 1.5) * reach, dy = num(pts[sg - 1][1], pts[sg][1], u2) + (r() + r() + r() - 1.5) * reach;
+          ds += '<i style="left:' + dx.toFixed(0) + 'px;top:' + dy.toFixed(0) + 'px;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;opacity:' + (0.18 + r() * 0.6).toFixed(2) + '"></i>';
+        }
+        g.insertAdjacentHTML('afterbegin', '<div class="dust" aria-hidden="true">' + ds + '</div>');
       }
       JOIN.push(j);
     });
