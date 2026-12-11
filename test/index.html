@@ -96,9 +96,12 @@ var GROUPS = [
     { n: 'Caprasimo', q: 'Caprasimo', w: 400, k: 0.96, ls: '-0.02em', d: 'Grasse, ronde et rétro : l\'affiche de bord de mer.' },
     { n: 'Gloock', q: 'Gloock', w: 400, k: 1, ls: '-0.02em', d: 'Serif à fort contraste, chic et affirmée.' },
     { n: 'Yeseva One', q: 'Yeseva+One', w: 400, k: 0.98, ls: '-0.02em', d: 'Grasse et galbée, l\'élégance d\'une affiche ancienne.' },
-    { n: 'Limelight', q: 'Limelight', w: 400, k: 0.9, ls: '-0.01em', lh: 1.06, d: 'Art déco, entre le paquebot et le cinéma des années 30.' },
-    { n: 'Ultra', q: 'Ultra', w: 400, k: 0.8, ls: '-0.01em', lh: 1.08, d: 'Égyptienne ultra grasse, affiche de foire.' },
-    { n: 'Bagel Fat One', q: 'Bagel+Fat+One', w: 400, k: 0.96, ls: '-0.005em', lh: 1.04, d: 'Toute ronde et gourmande, la plus joueuse du lot.' }
+    { n: 'Fraunces', label: 'Fraunces Soft', q: 'Fraunces:opsz,wght,SOFT,WONK@9..144,800,100,1', w: 800, k: 0.94, ls: '-0.035em', fv: '"SOFT" 100,"WONK" 1', d: 'La serif grasse aux formes molles, très en vogue dans les marques récentes.' },
+    { n: 'Instrument Serif', label: 'Instrument Serif Italique', q: 'Instrument+Serif:ital@1', w: 400, k: 1.24, ls: '-0.02em', it: 1, d: 'L\'italique éditoriale qu\'on voit partout en ce moment.' },
+    { n: 'Dela Gothic One', q: 'Dela+Gothic+One', w: 400, k: 0.8, ls: '-0.02em', lh: 1.08, d: 'Massive et large, graphisme japonais, très affiche.' },
+    { n: 'Climate Crisis', q: 'Climate+Crisis', w: 400, k: 0.68, ls: '-0.02em', lh: 1.1, d: 'Ultra grasse et large, la plus radicale du lot.' },
+    { n: 'Doto', q: 'Doto:wght@900', w: 900, k: 0.86, ls: '-0.02em', lh: 1.04, d: 'Lettres en points, écran d\'affichage, clin d\'oeil à la tech.' },
+    { n: 'Geist Mono', q: 'Geist+Mono:wght@600', w: 600, k: 0.8, ls: '-0.05em', lh: 1.1, d: 'Chasse fixe de développeur, la signature des outils d\'IA.' }
   ] }
 ];
 var FONTS = [];
@@ -115,10 +118,11 @@ GROUPS.forEach(function (g) {
     link(document, f);
     var t = document.createElement('article'); t.className = 'tile' + (f.now ? ' now' : '');
     t.style.cssText = '--w:' + f.w + ';--k:' + f.k + ';--ls:' + f.ls + (f.tt ? ';--tt:' + f.tt : '') + (f.lh ? ';--lh:' + f.lh : '');
+    var face = 'font-family:\'' + f.n + '\',serif' + (f.it ? ';font-style:italic' : '') + (f.fv ? ';font-variation-settings:' + f.fv.replace(/"/g, '&quot;') : '');
     t.innerHTML =
-      '<div class="day" style="font-family:\'' + f.n + '\',serif"><h3>Intégrations <span class="nb">sur-mesure</span> pour votre business</h3><p>Des agents IA qui travaillent à votre place</p><img src="../img/phare.png" alt=""></div>' +
-      '<div class="eve" style="font-family:\'' + f.n + '\',serif"><h4>Accompagnement CRM</h4><b>3 000 €</b></div>' +
-      '<div class="cap"><div><strong>' + f.n + '</strong><span>' + f.d + '</span></div><button type="button" data-i="' + i + '">Voir sur la page</button></div>';
+      '<div class="day" style="' + face + '"><h3>Intégrations <span class="nb">sur-mesure</span> pour votre business</h3><p>Des agents IA qui travaillent à votre place</p><img src="../img/phare.png" alt=""></div>' +
+      '<div class="eve" style="' + face + '"><h4>Accompagnement CRM</h4><b>3 000 €</b></div>' +
+      '<div class="cap"><div><strong>' + (f.label || f.n) + '</strong><span>' + f.d + '</span></div><button type="button" data-i="' + i + '">Voir sur la page</button></div>';
     grid.appendChild(t);
   });
   host.appendChild(sec);
@@ -129,11 +133,12 @@ document.getElementById('count').textContent = FONTS.length;
 var live = document.getElementById('live'), frame = document.getElementById('frame'), where = document.getElementById('where'), cur = 0;
 function dress() {
   var d = frame.contentDocument, f = FONTS[cur]; if (!d || !d.head) return;
-  document.getElementById('name').textContent = f.n;
-  if (!d.querySelector('link[data-try="' + f.n + '"]')) link(d, f).dataset.try = f.n;
+  var key = f.label || f.n;
+  document.getElementById('name').textContent = key;
+  if (!d.querySelector('link[data-try="' + key + '"]')) link(d, f).dataset.try = key;
   var st = d.getElementById('try-face') || d.head.appendChild(Object.assign(d.createElement('style'), { id: 'try-face' }));
   st.textContent = ':root{--display:\'' + f.n + '\',Georgia,serif}' +
-    '.serif,.brand,.price,.state,.giant,.fig b,.ladder b,.rail,.defs b,.card legend{font-weight:' + f.w + (f.tt ? ';text-transform:' + f.tt : '') + '}' +
+    '.serif,.brand,.price,.state,.giant,.fig b,.ladder b,.rail,.defs b,.card legend{font-weight:' + f.w + (f.tt ? ';text-transform:' + f.tt : '') + ';font-style:' + (f.it ? 'italic' : 'normal') + ';font-variation-settings:' + (f.fv || 'normal') + '}' +
     '.hero h1,.thanks h1{letter-spacing:' + f.ls + (f.lh ? ';line-height:' + f.lh : '') + ';font-size:calc(clamp(34px,min(5.4vw,9.2vh),92px) * ' + Math.min(f.k, 1.12) + ')}';
   var w = frame.contentWindow;
   (d.fonts && d.fonts.ready ? d.fonts.ready : Promise.resolve()).then(function () { setTimeout(function () { w.dispatchEvent(new Event('resize')); }, 60); });

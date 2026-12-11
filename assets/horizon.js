@@ -20,9 +20,21 @@
   function clamp(v) { return Math.min(1, Math.max(0, v)); }
   function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
 
-  each('.stars', function (box, k) {
+  each('.stars:not(.milky)', function (box, k) {
     var r = rng(77 + k * 31), n = k ? 46 : 80, s = '';
     for (var i = 0; i < n; i++) { var z = (k ? 1.6 : 1) + r() * (k ? 2.4 : 1.6); s += '<i style="left:' + (r() * 100).toFixed(2) + '%;top:' + (r() * 100).toFixed(2) + '%;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;opacity:' + (0.35 + r() * 0.65).toFixed(2) + '"></i>'; }
+    box.innerHTML = s;
+  });
+
+  /* the galaxy, far away: a slanted band of very small stars over a faint glow (class "stars milky", slow data-depth) */
+  each('.milky', function (box) {
+    var r = rng(4021), s = '', i, t, off;
+    for (i = 0; i < 6; i++) { t = i / 5; s += '<b style="left:' + (t * 100).toFixed(1) + '%;top:' + (46 - t * 30).toFixed(1) + '%"></b>'; }
+    for (i = 0; i < 300; i++) {
+      t = r() * 1.1 - 0.05; off = (r() + r() + r() - 1.5) * 9;
+      var z = 0.6 + r() * r() * 1.5;
+      s += '<i style="left:' + (t * 100 + off * 0.5).toFixed(2) + '%;top:' + (46 - t * 30 + off).toFixed(2) + '%;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;opacity:' + (0.14 + r() * 0.5).toFixed(2) + '"></i>';
+    }
     box.innerHTML = s;
   });
 
@@ -109,8 +121,7 @@
     /* groups joined by a line traced with the scroll (data-join="selector of the points", data-curve for a soft course).
        data-light="selector": each point's item lights up when the line reaches it. Such a group is paced on its points:
        the line starts when the highest one is at data-from of the screen height (0.66) and is complete when the lowest
-       one is at data-to (0.78), so it is never drawn out of sight.
-       data-dust: a scatter of small stars along the line, denser near it. */
+       one is at data-to (0.78), so it is never drawn out of sight. */
     JOIN = []; FOLLOW = [];
     each('[data-join]', function (g, gi) {
       var dots = g.querySelectorAll(g.dataset.join), box = g.getBoundingClientRect(), pts = Array.prototype.map.call(dots, function (o) {
@@ -164,16 +175,6 @@
         g.classList.add('lights');
         var lo = Math.min.apply(null, pts.map(function (q2) { return q2[1]; })), hi = Math.max.apply(null, pts.map(function (q2) { return q2[1]; }));
         j.from = +(g.dataset.from || 0.66); j.top += lo; j.den = Math.max(vh * 0.28, hi - lo + (j.from - +(g.dataset.to || 0.78)) * vh);
-      }
-      var dust = g.querySelector('.dust'); if (dust) dust.remove();
-      if (g.hasAttribute('data-dust')) {
-        var r = rng(911), ds = '', spread = Math.min(170, box.width * 0.2);
-        for (var n2 = 0; n2 < 120; n2++) {
-          var pr = pairs[Math.floor(r() * pairs.length)], u2 = r(), z = 0.8 + r() * r() * 2.2;
-          var dx = num(pts[pr[0]][0], pts[pr[1]][0], u2) + (r() + r() + r() - 1.5) * spread, dy = num(pts[pr[0]][1], pts[pr[1]][1], u2) + (r() + r() + r() - 1.5) * spread;
-          ds += '<i style="left:' + dx.toFixed(0) + 'px;top:' + dy.toFixed(0) + 'px;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;opacity:' + (0.18 + r() * 0.6).toFixed(2) + '"></i>';
-        }
-        g.insertAdjacentHTML('afterbegin', '<div class="dust" aria-hidden="true">' + ds + '</div>');
       }
       JOIN.push(j);
     });

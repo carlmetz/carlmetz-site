@@ -32,6 +32,7 @@ ul{list-style:none}
 .moon::after{content:"";position:absolute;inset:-6% 26% 10% -14%;border-radius:50%;background:var(--sky)}
 .stars{position:absolute;left:0;right:0;top:0;height:175vh;opacity:0;will-change:transform}
 .stars i{position:absolute;border-radius:50%;background:rgb(247 233 206)}
+.milky b{position:absolute;width:52vw;height:34vh;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgb(104 128 236 / .075),rgb(104 128 236 / 0))}   /* the far band of the galaxy: it slides more slowly than everything else */
 
 .sc{position:absolute;left:0;will-change:transform}
 .isle{bottom:0;height:clamp(120px,20vh,230px);aspect-ratio:760/460}
@@ -134,11 +135,8 @@ h2+.body{margin-top:clamp(20px,2.2vw,30px)}
 .blocks h3{font-size:clamp(19px,1.55vw,23px);line-height:1.18}
 .blocks p{color:var(--soft);font-size:15.5px;line-height:1.55;margin-top:12px}
 
-/* agents: a constellation scattered across the whole page like a corner of galaxy, traced with the scroll (each one lights up when the line reaches it) */
+/* agents: a constellation scattered across the whole page, traced with the scroll (each one lights up when the line reaches it) */
 .agents{--w:min(1640px,100vw - 2 * var(--pad));--u:clamp(150px,27vh,250px);position:relative;display:grid;grid-template-columns:repeat(8,1fr);align-items:start;width:var(--w);margin-left:calc((100% - var(--w)) / 2);padding-top:124px}
-.agents::before{content:"";position:absolute;inset:-14% -4%;z-index:-2;pointer-events:none;transform:rotate(-7deg);background:radial-gradient(58% 40% at 30% 42%,rgb(92 108 232 / .2),rgb(92 108 232 / 0) 72%),radial-gradient(48% 36% at 72% 60%,rgb(152 96 204 / .16),rgb(152 96 204 / 0) 72%)}   /* the milky haze behind */
-.dust{position:absolute;inset:0;z-index:-1;pointer-events:none}
-.dust i{position:absolute;border-radius:50%;background:rgb(247 233 206)}
 .agents article{position:relative;grid-row:1;margin-top:calc(var(--y,0) * var(--u))}
 .agents article:nth-of-type(1){grid-column:1 / span 2;--y:.5}
 .agents article:nth-of-type(2){grid-column:2 / span 2;--y:1.46}
