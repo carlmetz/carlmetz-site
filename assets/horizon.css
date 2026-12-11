@@ -20,7 +20,7 @@ img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 ul{list-style:none}
 .serif{font-family:var(--display);font-weight:400;letter-spacing:-0.012em}
-.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.1em 0 .18em;margin:-.1em 0 -.18em}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.1em .09em .18em;margin:-.1em -.09em -.18em}   /* room on the sides too: a heavy face with tight spacing overhangs its own box */
 .w>span{display:inline-block;will-change:transform}
 
 /* ---------- the picture: sky behind, a landscape drifting past in front ---------- */
