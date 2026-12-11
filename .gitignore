@@ -3,3 +3,5 @@
 presentation/council-report-*.html
 .vercel
 .env*
+# working copies and discarded proposals of the redesign: never published
+lab/
