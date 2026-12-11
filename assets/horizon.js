@@ -7,6 +7,8 @@
      sun    { x: vw, path: [[section, y vh], ...] }
      pass   [{ name, sec, from: [x vw, y vh], to: [...], hz?, fade?, a?, b? }]  things crossing the picture
      nightFrom  index of the section where the star field starts to slide
+   An hour can say when its light comes: data-lead (how far below the top of the screen it is, in screens, when the
+   sky starts to turn; 0.95 by default) and data-set (where it is when its own light is fully there; 0.42 by default).
      hideNavAtEnd  true when the page ends on the contact card */
 (function () {
   var S = window.SCENE || {}, BASE = S.base || '';
@@ -91,8 +93,8 @@
     kf = [];
     hours.forEach(function (h, i) {
       var top = h.getBoundingClientRect().top + sy, name = h.dataset.time, next = hours[i + 1];
-      var a = i === 0 ? 0 : top - vh * 0.42;
-      var b = next ? next.getBoundingClientRect().top + sy - vh * 0.95 : maxY;
+      var a = i === 0 ? 0 : top - vh * +(h.dataset.set || 0.42);
+      var b = next ? next.getBoundingClientRect().top + sy - vh * +(next.dataset.lead || 0.95) : maxY;
       kf.push({ y: a, s: T[name], id: i }); kf.push({ y: Math.max(b, a + 1), s: late(name), id: i });
     });
     if (!kf.length) { kf.push({ y: 0, s: T.day, id: 0 }); kf.push({ y: 1, s: T.day, id: 0 }); }
@@ -104,10 +106,13 @@
       if (P.a !== undefined) { P.y0 = s.top + vh * P.a; P.y1 = s.top + vh * P.b; } else { P.y0 = s.top - vh * 1.6; P.y1 = s.top + vh * 0.1; }
     });
     SC.forEach(function (s) { s.w = s.el.offsetWidth; s.on = null; });
-    /* groups joined by a line traced with the scroll (data-join="selector of the points", data-curve for a soft course) */
+    /* groups joined by a line traced with the scroll (data-join="selector of the points", data-curve for a soft course).
+       data-light="selector": each point's item lights up when the line reaches it.
+       A group laid across the page (wider than tall) can set its own pace: data-from (where its top is on screen when
+       the line starts, in screens) and data-len (how much scroll the whole line takes, in screens). */
     JOIN = []; FOLLOW = [];
     each('[data-join]', function (g, gi) {
-      var box = g.getBoundingClientRect(), pts = Array.prototype.map.call(g.querySelectorAll(g.dataset.join), function (o) {
+      var dots = g.querySelectorAll(g.dataset.join), box = g.getBoundingClientRect(), pts = Array.prototype.map.call(dots, function (o) {
         var x = o.offsetWidth / 2, y2 = o.offsetHeight / 2, n = o;   /* layout position, unaffected by the reveal animation */
         while (n && n !== g) { x += n.offsetLeft; y2 += n.offsetTop; n = n.offsetParent; }
         return [x, y2];
@@ -125,7 +130,16 @@
       g.insertAdjacentHTML('afterbegin', '<svg class="constel" aria-hidden="true"><defs><mask id="jm' + gi + '" maskUnits="userSpaceOnUse" x="-50" y="-50" width="' + (box.width + 100).toFixed(0) + '" height="' + (box.height + 100).toFixed(0) + '"><path d="' + d + '" stroke="#fff" stroke-width="8"/></mask></defs><path class="shown" d="' + d + '" mask="url(#jm' + gi + ')"/></svg>');
       var m = g.querySelector('mask path'), len = m.getTotalLength();
       m.style.strokeDasharray = len;
-      var j = { m: m, len: len, top: box.top + sy, h: box.height, span: +(g.dataset.span || 0.3), rider: g.querySelector('[data-rider]') };
+      var wide = g.dataset.len && box.width > box.height * 1.2;
+      var j = { m: m, len: len, top: box.top + sy, rider: g.querySelector('[data-rider]'),
+        from: wide ? +(g.dataset.from || 0.6) : g.dataset.light ? 0.72 : 0.6,
+        den: wide ? vh * +g.dataset.len : Math.max(box.height, vh * +(g.dataset.span || 0.3)) };
+      if (g.dataset.light) {
+        var run = [0], k2;
+        for (k2 = 1; k2 < pts.length; k2++) run[k2] = run[k2 - 1] + Math.sqrt(Math.pow(pts[k2][0] - pts[k2 - 1][0], 2) + Math.pow(pts[k2][1] - pts[k2 - 1][1], 2));
+        j.items = Array.prototype.map.call(dots, function (o, n) { var it = o.closest(g.dataset.light) || o; return { el: it, at: run[n] / run[run.length - 1], on: it.classList.contains('lit') }; });
+        g.classList.add('lights');
+      }
       JOIN.push(j);
     });
     footTop = el.footer ? el.footer.getBoundingClientRect().top + sy : 1e9;
@@ -190,7 +204,8 @@
     });
     if (el.front) set('fy', fy.toFixed(1), function (v) { el.front.style.transform = 'translate3d(0,' + v + 'px,0)'; });
     JOIN.forEach(function (j) {
-      var t = clamp((y + vh * 0.6 - j.top) / Math.max(j.h, vh * j.span));
+      var t = clamp((y + vh * j.from - j.top) / j.den);
+      if (j.items) j.items.forEach(function (it) { if (!it.on && t > 0.03 + it.at * 0.92) { it.on = 1; it.el.classList.add('lit'); } });
       j.m.style.strokeDashoffset = (j.len * (1 - t)).toFixed(1);
       if (j.rider) { var pt = j.m.getPointAtLength(j.len * t); j.rider.style.transform = 'translate3d(' + pt.x.toFixed(1) + 'px,' + pt.y.toFixed(1) + 'px,0)'; }
     });
@@ -244,7 +259,7 @@
         if (host) { host.style.aspectRatio = ratio; host.classList.add('has-img'); }
         if (name === 'phare' && el.ghost) { el.ghost.style.aspectRatio = ratio; root.style.setProperty('--lx', '42.7%'); root.style.setProperty('--ly', '12.6%'); }
       });
-      cache = {}; build();
+      cache = {}; build(); settle();
     };
     im.onerror = function () {   /* not drawn yet: use the stand-in if the slot names one, otherwise leave the slot out */
       var again = {};
@@ -254,6 +269,10 @@
     im.src = BASE + 'img/' + name + '.png';
   }
   Object.keys(slots).forEach(function (name) { load(name, slots[name]); });
+
+  /* a drawing that arrives late moves the page: the reveal points are measured again */
+  var st0;
+  function settle() { clearTimeout(st0); st0 = setTimeout(function () { if (window.ScrollTrigger && ScrollTrigger.refresh) ScrollTrigger.refresh(); }, 200); }
 
   /* first paint: the colours of the opening hour are set at once, without the cross-fade */
   root.style.transition = 'none';
@@ -372,10 +391,10 @@
   tl.from('.nav .brand, .nav li', { y: -20, autoAlpha: 0, duration: 0.5, stagger: 0.05 }, 0.6);
 
   each('[data-words]', function (n) {
-    gsap.from(split(n, 'w'), { yPercent: 115, duration: 1.15, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: n, start: 'top 82%' } });
+    gsap.from(split(n, 'w'), { yPercent: 115, duration: +(n.dataset.dur || 1.15), ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: n, start: n.dataset.at || 'top 82%' } });   /* data-at, data-dur: an earlier or slower entrance */
   });
   each('[data-fade]', function (n) {
-    gsap.from(n, { y: 40, autoAlpha: 0, duration: 0.8, ease: 'expo.out', scrollTrigger: { trigger: n, start: 'top 86%' } });
+    gsap.from(n, { y: 40, autoAlpha: 0, duration: +(n.dataset.dur || 0.8), ease: 'expo.out', scrollTrigger: { trigger: n, start: n.dataset.at || 'top 86%' } });
   });
   each('[data-seq]', function (n) {   /* one after the other */
     gsap.from(n, { autoAlpha: 0, y: 44, duration: 0.7, ease: 'expo.out', scrollTrigger: { trigger: n, start: 'top 84%' } });

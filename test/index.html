@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Horizon, choix de la police de titre</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:rgb(22 36 92);--sky:rgb(24 62 144);--sea:rgb(16 46 120);--cream:rgb(247 233 206);--peach:rgb(244 190 140);--paper:rgb(246 236 216);--hot:rgb(178 78 44)}
+body{font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:16px;line-height:1.55;color:var(--navy);background:var(--paper);-webkit-font-smoothing:antialiased}
+.page{max-width:1480px;margin:0 auto;padding:clamp(28px,5vw,72px) clamp(18px,4vw,56px) 120px}
+.page>h1{font-size:clamp(26px,3vw,40px);font-weight:700;letter-spacing:-0.02em;line-height:1.1}
+.intro{max-width:64ch;margin-top:12px;color:rgb(22 36 92 / .78)}
+.group{margin-top:clamp(40px,6vw,76px)}
+.group>h2{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.group>p{color:rgb(22 36 92 / .7);max-width:60ch;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:clamp(20px,2.6vw,36px);margin-top:20px}
+.tile{display:grid;grid-template-rows:auto auto auto;border-radius:14px;overflow:hidden;background:rgb(253 247 235);box-shadow:0 1px 0 rgb(22 36 92 / .08),0 18px 40px -28px rgb(22 36 92 / .45)}
+.day{position:relative;background:var(--sky);color:var(--cream);padding:30px 30px 84px;min-height:296px;overflow:hidden}
+.day h3{font-weight:var(--w);font-size:calc(40px * var(--k));line-height:var(--lh,1);letter-spacing:var(--ls);max-width:14ch;text-transform:var(--tt,none);text-wrap:balance}
+.day p{font-weight:var(--w);font-size:calc(19px * var(--k));line-height:1.2;letter-spacing:var(--ls2,0);color:var(--peach);margin-top:14px;text-transform:var(--tt,none)}
+.day::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--sea)}
+.day img{position:absolute;right:20px;bottom:14px;width:92px;z-index:1}
+.nb{white-space:nowrap}
+.eve{display:flex;align-items:baseline;justify-content:space-between;gap:20px;background:rgb(236 172 122);padding:18px 30px}
+.eve h4{font-weight:var(--w);font-size:calc(24px * var(--k));line-height:1.1;letter-spacing:var(--ls);text-transform:var(--tt,none)}
+.eve b{font-weight:var(--w);font-size:calc(34px * var(--k));line-height:1;color:var(--hot);white-space:nowrap}
+.cap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px 16px 30px}
+.cap strong{display:block;font-size:17px;font-weight:700}
+.cap span{display:block;font-size:14.5px;color:rgb(22 36 92 / .72)}
+.cap button,.bar button,.bar select{font:inherit;font-size:14.5px;font-weight:600;color:var(--cream);background:var(--navy);border:0;border-radius:8px;padding:10px 14px;min-height:42px;cursor:pointer;white-space:nowrap}
+.cap button:focus-visible,.bar button:focus-visible,.bar select:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.tile.now .cap strong::after{content:"  (actuelle)";font-weight:500;color:var(--hot)}
+
+/* the real page, with the chosen face applied */
+.live{position:fixed;inset:0;z-index:50;display:none;background:var(--sky)}
+.live.on{display:block}
+.live iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.bar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgb(253 247 235);border-radius:12px;padding:8px;box-shadow:0 14px 40px -12px rgb(0 0 0 / .55);max-width:calc(100vw - 24px)}
+.bar output{font-size:15px;font-weight:700;padding:0 10px;min-width:13ch;text-align:center;white-space:nowrap}
+.bar .ghost{background:transparent;color:var(--navy);box-shadow:inset 0 0 0 1.5px rgb(22 36 92 / .3)}
+@media (max-width:640px){.day{padding:26px 22px 80px;min-height:280px}.eve,.cap{padding-inline:22px}.cap{flex-direction:column;align-items:flex-start}.bar{flex-wrap:wrap;justify-content:center}}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <h1>Quelle police pour les titres ?</h1>
+  <p class="intro">Le même bloc, composé avec <span id="count"></span> polices. Le texte courant reste en Hanken Grotesk partout. Le bouton « Voir sur la page » ouvre le site entier avec la police choisie, pour juger en situation.</p>
+  <div id="groups"></div>
+</div>
+
+<div class="live" id="live">
+  <iframe id="frame" title="Le site avec la police choisie"></iframe>
+  <div class="bar">
+    <button type="button" id="prev" aria-label="Police précédente">←</button>
+    <output id="name"></output>
+    <button type="button" id="next" aria-label="Police suivante">→</button>
+    <select id="where" aria-label="Page affichée">
+      <option value="../">Accueil</option>
+      <option value="../accompagnement-crm/">Accompagnement CRM</option>
+      <option value="../agents-ia/">Agents IA</option>
+      <option value="../apport-affaires/">Apport d'affaires</option>
+    </select>
+    <button type="button" class="ghost" id="back">Retour aux polices</button>
+  </div>
+</div>
+
+<script>
+/* q: the Google Fonts family query, w: weight, k: size factor (so every face fills the same space),
+   ls: letter-spacing of titles, tt: optional capitals */
+var GROUPS = [
+  { title: 'Serifs classiques', note: 'Des serifs de livre et de presse, plus fines et plus calmes que la police actuelle. Plusieurs sont celles qu\'on retrouve chez les marques d\'IA.', fonts: [
+    { n: 'Young Serif', q: 'Young+Serif', w: 400, k: 1, ls: '-0.028em', now: 1, d: 'Serif ronde et trapue, entre le livre et l\'affiche.' },
+    { n: 'Instrument Serif', q: 'Instrument+Serif', w: 400, k: 1.22, ls: '-0.02em', d: 'Fine et étroite, la serif des startups IA du moment.' },
+    { n: 'Source Serif 4', q: 'Source+Serif+4:opsz,wght@8..60,600', w: 600, k: 1.02, ls: '-0.03em', d: 'Serif de lecture sobre, dans l\'esprit des assistants IA.' },
+    { n: 'Newsreader', q: 'Newsreader:opsz,wght@6..72,500', w: 500, k: 1.06, ls: '-0.03em', d: 'Serif de presse, nette et sérieuse.' },
+    { n: 'EB Garamond', q: 'EB+Garamond:wght@500', w: 500, k: 1.16, ls: '-0.025em', d: 'Le Garamond de référence, calme et lettré.' },
+    { n: 'Cormorant Garamond', q: 'Cormorant+Garamond:wght@600', w: 600, k: 1.2, ls: '-0.02em', d: 'Garamond très fin, élégant, presque littéraire.' },
+    { n: 'Fraunces', q: 'Fraunces:opsz,wght@9..144,500', w: 500, k: 1, ls: '-0.035em', d: 'Serif douce, un peu rétro, très présente dans la tech.' },
+    { n: 'Playfair Display', q: 'Playfair+Display:wght@600', w: 600, k: 1, ls: '-0.025em', d: 'Contrastée et élégante, un classique éditorial.' },
+    { n: 'DM Serif Display', q: 'DM+Serif+Display', w: 400, k: 0.9, ls: '-0.02em', d: 'Serif de titre franche et lisible.' }
+  ] },
+  { title: 'Sans serif', note: 'Si la serif ne te plaît pas du tout : les titres dans une linéale, plus direct et plus actuel.', fonts: [
+    { n: 'Hanken Grotesk', q: 'Hanken+Grotesk:wght@700', w: 700, k: 0.98, ls: '-0.04em', d: 'La même famille que le texte : sobre, une seule voix.' },
+    { n: 'Space Grotesk', q: 'Space+Grotesk:wght@600', w: 600, k: 0.96, ls: '-0.045em', d: 'Géométrique, avec des détails d\'ingénieur. Très tech.' },
+    { n: 'Sora', q: 'Sora:wght@600', w: 600, k: 0.88, ls: '-0.045em', lh: 1.06, d: 'Ronde et nette, esprit produit numérique.' },
+    { n: 'Syne', q: 'Syne:wght@700', w: 700, k: 0.94, ls: '-0.035em', lh: 1.04, d: 'Large et singulière, la plus expressive des linéales.' },
+    { n: 'Unbounded', q: 'Unbounded:wght@600', w: 600, k: 0.74, ls: '-0.04em', lh: 1.08, d: 'Très large et ronde, nettement plus démonstrative.' }
+  ] },
+  { title: 'Extravagantes', note: 'Des polices d\'affiche, dans l\'esprit des vieilles affiches de voyage de ton image de référence.', fonts: [
+    { n: 'Caprasimo', q: 'Caprasimo', w: 400, k: 0.96, ls: '-0.02em', d: 'Grasse, ronde et rétro : l\'affiche de bord de mer.' },
+    { n: 'Gloock', q: 'Gloock', w: 400, k: 1, ls: '-0.02em', d: 'Serif à fort contraste, chic et affirmée.' },
+    { n: 'Yeseva One', q: 'Yeseva+One', w: 400, k: 0.98, ls: '-0.02em', d: 'Grasse et galbée, l\'élégance d\'une affiche ancienne.' },
+    { n: 'Limelight', q: 'Limelight', w: 400, k: 0.9, ls: '-0.01em', lh: 1.06, d: 'Art déco, entre le paquebot et le cinéma des années 30.' },
+    { n: 'Ultra', q: 'Ultra', w: 400, k: 0.8, ls: '-0.01em', lh: 1.08, d: 'Égyptienne ultra grasse, affiche de foire.' },
+    { n: 'Bagel Fat One', q: 'Bagel+Fat+One', w: 400, k: 0.96, ls: '-0.005em', lh: 1.04, d: 'Toute ronde et gourmande, la plus joueuse du lot.' }
+  ] }
+];
+var FONTS = [];
+function css(f) { return 'https://fonts.googleapis.com/css2?family=' + f.q + '&display=swap'; }
+function link(doc, f) { var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = css(f); doc.head.appendChild(l); return l; }
+
+var host = document.getElementById('groups');
+GROUPS.forEach(function (g) {
+  var sec = document.createElement('section'); sec.className = 'group';
+  sec.innerHTML = '<h2>' + g.title + '</h2><p>' + g.note + '</p><div class="grid"></div>';
+  var grid = sec.querySelector('.grid');
+  g.fonts.forEach(function (f) {
+    var i = FONTS.push(f) - 1;
+    link(document, f);
+    var t = document.createElement('article'); t.className = 'tile' + (f.now ? ' now' : '');
+    t.style.cssText = '--w:' + f.w + ';--k:' + f.k + ';--ls:' + f.ls + (f.tt ? ';--tt:' + f.tt : '') + (f.lh ? ';--lh:' + f.lh : '');
+    t.innerHTML =
+      '<div class="day" style="font-family:\'' + f.n + '\',serif"><h3>Intégrations <span class="nb">sur-mesure</span> pour votre business</h3><p>Des agents IA qui travaillent à votre place</p><img src="../img/phare.png" alt=""></div>' +
+      '<div class="eve" style="font-family:\'' + f.n + '\',serif"><h4>Accompagnement CRM</h4><b>3 000 €</b></div>' +
+      '<div class="cap"><div><strong>' + f.n + '</strong><span>' + f.d + '</span></div><button type="button" data-i="' + i + '">Voir sur la page</button></div>';
+    grid.appendChild(t);
+  });
+  host.appendChild(sec);
+});
+document.getElementById('count').textContent = FONTS.length;
+
+/* in situation: the real page in a frame, with the face swapped through its --display variable */
+var live = document.getElementById('live'), frame = document.getElementById('frame'), where = document.getElementById('where'), cur = 0;
+function dress() {
+  var d = frame.contentDocument, f = FONTS[cur]; if (!d || !d.head) return;
+  document.getElementById('name').textContent = f.n;
+  if (!d.querySelector('link[data-try="' + f.n + '"]')) link(d, f).dataset.try = f.n;
+  var st = d.getElementById('try-face') || d.head.appendChild(Object.assign(d.createElement('style'), { id: 'try-face' }));
+  st.textContent = ':root{--display:\'' + f.n + '\',Georgia,serif}' +
+    '.serif,.brand,.price,.state,.giant,.fig b,.ladder b,.rail,.defs b,.card legend{font-weight:' + f.w + (f.tt ? ';text-transform:' + f.tt : '') + '}' +
+    '.hero h1,.thanks h1{letter-spacing:' + f.ls + (f.lh ? ';line-height:' + f.lh : '') + ';font-size:calc(clamp(34px,min(5.4vw,9.2vh),92px) * ' + Math.min(f.k, 1.12) + ')}';
+  var w = frame.contentWindow;
+  (d.fonts && d.fonts.ready ? d.fonts.ready : Promise.resolve()).then(function () { setTimeout(function () { w.dispatchEvent(new Event('resize')); }, 60); });
+}
+function open(i) { cur = (i + FONTS.length) % FONTS.length; if (!live.classList.contains('on')) { live.classList.add('on'); document.body.style.overflow = 'hidden'; frame.src = where.value; } else dress(); }
+frame.addEventListener('load', dress);
+host.addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) open(+b.dataset.i); });
+document.getElementById('prev').addEventListener('click', function () { open(cur - 1); });
+document.getElementById('next').addEventListener('click', function () { open(cur + 1); });
+where.addEventListener('change', function () { frame.src = where.value; });
+document.getElementById('back').addEventListener('click', function () { live.classList.remove('on'); document.body.style.overflow = ''; frame.src = 'about:blank'; });
+document.addEventListener('keydown', function (e) { if (!live.classList.contains('on')) return; if (e.key === 'Escape') document.getElementById('back').click(); if (e.key === 'ArrowRight') open(cur + 1); if (e.key === 'ArrowLeft') open(cur - 1); });
+</script>
+</body>
+</html>
